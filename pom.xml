@@ -53,7 +53,7 @@
         <id>libs-release-local</id>
         <url>http://15.252.180.240:8081/artifactory/libs-release-local</url>
     </repository>
-</distributionManagement>
+   </distributionManagement>
 
     <build>
         <finalName>sample-webapp</finalName>
