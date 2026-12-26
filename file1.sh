@@ -1,2 +1,2 @@
 #!/bin/bash
-echo "Hi"
+echo "Hi, welcome to the sample web application"
