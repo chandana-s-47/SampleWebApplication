@@ -1,0 +1,37 @@
+pipeline {
+    agent { 
+        label "worker_node" 
+       }
+    
+    stages {
+        stage("Checkout") {
+            steps {
+                 Checkout ([
+                     $class: 'GitSCM',
+                     branches: [[name: '*/main']],
+                     userRemoteConfig: [[url: 'https://github.com/chandana-s-47/SampleWebApplication.git']]
+                     credentialsId: 'github-token'
+                 ])    
+              
+
+    
+        stage( "Build" ) {
+           steps{
+        echo "connecting latest code"
+    }
+
+    }
+
+    stage("Test"){
+        steps{
+            echo "Running tests"
+            sh mvn test     
+        }
+}
+
+    } 
+
+         }
+
+      }
+}
