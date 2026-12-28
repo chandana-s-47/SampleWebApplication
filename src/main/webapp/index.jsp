@@ -69,7 +69,7 @@
 
       <p>
         Project2 - A clean and simple Java-based web application deployed on
-        <strong>Apache Tomcat by using Jenkins and built with webhook and Deployed automatically using JFrog Artifactory</strong> 
+        <strong>Apache Tomcat by using Jenkins and built with Webhook and Deployed automatically using JFrog Artifactory</strong> 
       </p>
 
       <div class="info">
