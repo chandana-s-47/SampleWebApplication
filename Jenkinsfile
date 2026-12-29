@@ -5,7 +5,6 @@ pipeline {
 
     stages {
 
-        // 1. Checkout source code from GitHub
         stage('Checkout') {
             steps {
                 checkout([
@@ -19,7 +18,6 @@ pipeline {
             }
         }
 
-        // 2. Build application
         stage('Build') {
             steps {
                 echo 'Building application...'
@@ -27,7 +25,6 @@ pipeline {
             }
         }
 
-        // 3. Run unit tests
         stage('Test') {
             steps {
                 echo 'Running unit tests...'
@@ -35,7 +32,6 @@ pipeline {
             }
         }
 
-        // 4. Upload artifacts to JFrog Artifactory
         stage('Deploy to Artifactory') {
             steps {
                 echo 'Uploading application to Artifactory...'
@@ -51,7 +47,6 @@ pipeline {
             }
         }
 
-        // 5. Download latest SNAPSHOT WAR and deploy to Tomcat
         stage('Download Latest SNAPSHOT WAR and Deploy') {
             steps {
                 withCredentials([
@@ -61,75 +56,55 @@ pipeline {
                         passwordVariable: 'ART_PASS'
                     )
                 ]) {
-                    script {
-                        def baseUrl = 'http://15.252.106.27:8081/artifactory'
-                        def repo = 'libs-snapshot-local'
-                        def groupPath = 'com/example/sample-webapp'
-                        def artifactId = 'sample-webapp'
-                        def version = '1.2-SNAPSHOT'
+                    sh '''
+                        set -e
 
-                        def metadataUrl =
-                            "${baseUrl}/${repo}/${groupPath}/${version}/maven-metadata.xml"
+                        BASE="http://15.252.106.27:8081/artifactory/libs-snapshot-local/com/example/sample-webapp/1.2-SNAPSHOT"
 
-                        sh """
-                            set -e
-                            set +x
+                        echo "Fetching latest SNAPSHOT metadata..."
 
-                            echo "Fetching Maven metadata..."
+                        curl -fsS -u "$ART_USER:$ART_PASS" \
+                            "$BASE/maven-metadata.xml" -o metadata.xml
 
-                            curl -fsS -u "\$ART_USER:\$ART_PASS" \
-                                "${metadataUrl}" \
-                                -o metadata.xml
+                        TIMESTAMP=$(grep -oPm1 '(?<=<timestamp>)[^<]+' metadata.xml)
+                        BUILDNUM=$(grep -oPm1 '(?<=<buildNumber>)[^<]+' metadata.xml)
 
-                            echo "Reading snapshot timestamp and build number..."
+                        test -n "$TIMESTAMP"
+                        test -n "$BUILDNUM"
 
-                            TIMESTAMP=\$(grep -oPm1 '(?<=<timestamp>)[^<]+' metadata.xml)
-                            BUILDNUM=\$(grep -oPm1 '(?<=<buildNumber>)[^<]+' metadata.xml)
+                        WAR="sample-webapp-1.2-$TIMESTAMP-$BUILDNUM.war"
 
-                            if [ -z "\$TIMESTAMP" ] || [ -z "\$BUILDNUM" ]; then
-                                echo "ERROR: Snapshot metadata is invalid"
-                                exit 1
-                            fi
+                        echo "Downloading $WAR"
 
-                            echo "Timestamp: \$TIMESTAMP"
-                            echo "Build number: \$BUILDNUM"
+                        curl -fsS -u "$ART_USER:$ART_PASS" \
+                            -o /tmp/sample-webapp.war "$BASE/$WAR"
 
-                            WAR_NAME="${artifactId}-1.2-\${TIMESTAMP}-\${BUILDNUM}.war"
+                        echo "Validating WAR..."
+                        unzip -t /tmp/sample-webapp.war
 
-                            ARTIFACT_URL="${baseUrl}/${repo}/${groupPath}/${version}/\$WAR_NAME"
+                        echo "Stopping Tomcat..."
+                        /opt/tomcat/tomcat-11/bin/shutdown.sh || true
 
-                            echo "Downloading WAR: \$WAR_NAME"
+                        sleep 5
 
-                            curl -fsS -u "\$ART_USER:\$ART_PASS" \
-                                -o "/tmp/\$WAR_NAME" "\$ARTIFACT_URL"
+                        echo "Removing old deployment..."
+                        rm -rf /opt/tomcat/tomcat-11/webapps/sample-webapp
+                        rm -f /opt/tomcat/tomcat-11/webapps/sample-webapp.war
 
-                            echo "Validating WAR..."
+                        echo "Copying new WAR..."
+                        cp /tmp/sample-webapp.war \
+                            /opt/tomcat/tomcat-11/webapps/sample-webapp.war
 
-                            unzip -t "/tmp/\$WAR_NAME"
+                        echo "Starting Tomcat..."
+                        /opt/tomcat/tomcat-11/bin/startup.sh
 
-                            echo "Stopping Tomcat..."
+                        sleep 15
 
-                            sudo /opt/tomcat/tomcat-11/bin/shutdown.sh || true
+                        echo "Checking application..."
+                        curl -f http://localhost:8080/sample-webapp/
 
-                            sleep 5
-
-                            echo "Removing previous deployment..."
-
-                            sudo rm -rf /opt/tomcat/tomcat-11/webapps/${artifactId}
-                            sudo rm -f /opt/tomcat/tomcat-11/webapps/${artifactId}.war
-
-                            echo "Copying latest WAR to Tomcat..."
-
-                            sudo cp "/tmp/\$WAR_NAME" \
-                                /opt/tomcat/tomcat-11/webapps/${artifactId}.war
-
-                            echo "Starting Tomcat..."
-
-                            sudo /opt/tomcat/tomcat-11/bin/startup.sh
-
-                            echo "Deployment completed: \$WAR_NAME"
-                        """
-                    }
+                        echo "Deployment completed successfully!"
+                    '''
                 }
             }
         }
