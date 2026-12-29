@@ -1,4 +1,3 @@
-
 pipeline {
     agent {
         label 'worker_node'
@@ -126,4 +125,8 @@ pipeline {
             }
         }
     }
+<<<<<<< HEAD
+=======
+    }
+>>>>>>> d30b7dd9a9f758f172eb18d405bb7f7d62f9d79a
 }
