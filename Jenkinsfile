@@ -20,14 +20,14 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Building application...'
+                echo 'Building application..'
                 sh 'mvn clean package -DskipTests'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running unit tests...'
+                echo 'Running unit tests..'
                 sh 'mvn test'
             }
         }
