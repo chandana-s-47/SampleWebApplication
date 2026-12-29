@@ -68,7 +68,7 @@
       <h1>Sample Web Application</h1>
 
       <p>
-       Pipeline Job- A clean and simple Java-based web application deployed on
+       Pipeline Job - A clean and simple Java-based Web application deployed on
         <strong>Apache Tomcat by using Jenkins, built with Webhook and Deployed automatically using JFrog Articatory</strong> 
       </p>
 
