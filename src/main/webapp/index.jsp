@@ -69,7 +69,7 @@
 
       <p>
        Pipeline Job- A clean and simple Java-based web application deployed on
-        <strong>Apache Tomcat by using Jenkins, built with Webhook and Deployed automatically using JFrog</strong> 
+        <strong>Apache Tomcat by using Jenkins, built with Webhook and Deployed automatically using JFrog Articatory</strong> 
       </p>
 
       <div class="info">
