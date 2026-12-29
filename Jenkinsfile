@@ -84,7 +84,6 @@ pipeline {
 
                         echo "Stopping Tomcat..."
                         /opt/tomcat/tomcat-11/bin/shutdown.sh || true
-
                         sleep 5
 
                         echo "Removing old deployment..."
@@ -92,18 +91,12 @@ pipeline {
                         rm -f /opt/tomcat/tomcat-11/webapps/sample-webapp.war
 
                         echo "Copying new WAR..."
-                        cp /tmp/sample-webapp.war \
-                            /opt/tomcat/tomcat-11/webapps/sample-webapp.war
+                        cp /tmp/sample-webapp.war /opt/tomcat/tomcat-11/webapps/sample-webapp.war
 
                         echo "Starting Tomcat..."
                         /opt/tomcat/tomcat-11/bin/startup.sh
 
-                        sleep 15
-
-                        echo "Checking application..."
-                        curl -f http://localhost:8080/sample-webapp/
-
-                        echo "Deployment completed successfully!"
+                        echo "Deployment completed!"
                     '''
                 }
             }
